@@ -1,0 +1,10 @@
+SOP-101: Pump P-204 High Vibration
+Step 1: Check the pump is running at normal load.
+Step 2: Check the coupling for looseness.
+Step 3: Check bearing temperature. Above 80 C, inform the supervisor.
+Step 4: If vibration stays high for 10 minutes, raise a work order.
+
+SOP-102: Pump P-204 Low Pressure
+Step 1: Check the suction valve is fully open.
+Step 2: Check the inlet filter for blockage.
+Step 3: If pressure does not recover, raise a work order.

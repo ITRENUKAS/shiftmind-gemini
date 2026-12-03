@@ -1,9 +1,47 @@
+import os
 import re
 from pathlib import Path
+from google.cloud.firestore_v1.base_vector_query import DistanceMeasure
+from google.cloud.firestore_v1.vector import Vector
 from .metrics import logged
-from .sop_builder import get_all_learned_sops
+from .sop_builder import get_all_learned_sops, embed_text
 
 DATA_DIR = Path(__file__).parent / "data"
+PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT", "shiftmind-gemini")
+
+_db = None
+try:
+    from google.cloud import firestore
+    _db = firestore.Client(project=PROJECT_ID)
+except Exception:
+    _db = None
+
+
+def _firestore_vector_search(topic: str) -> list[dict]:
+    if not _db:
+        return []
+    q_vec = embed_text(topic)
+    if not q_vec:
+        return []
+    try:
+        docs = _db.collection("sops").find_nearest(
+            vector_field="embedding",
+            query_vector=Vector(q_vec),
+            distance_measure=DistanceMeasure.COSINE,
+            limit=3,
+        ).stream()
+        results = []
+        for d in docs:
+            item = d.to_dict()
+            results.append({
+                "sop_id": item.get("sop_id", "SOP-V000"),
+                "source": "firestore-vector-search",
+                "status": item.get("status", "DRAFT"),
+                "content": f"{item.get('sop_id')} ({item.get('status')}): {item.get('topic')} — Fix: {item.get('fix_steps')}",
+            })
+        return results
+    except Exception:
+        return []
 
 
 def _parse_sop_chunks() -> list[dict]:
@@ -36,7 +74,8 @@ def _parse_sop_chunks() -> list[dict]:
 
 @logged
 def search_manual(topic: str) -> dict:
-    """Searches plant SOP manuals and voice-learned SOPs, separating APPROVED procedures from unapproved DRAFT tips."""
+    """Searches official manuals and Firestore Vector Search embeddings, separating APPROVED vs DRAFT SOPs."""
+    vector_hits = _firestore_vector_search(topic)
     query_tokens = {w for w in re.findall(r"[a-z0-9-]+", topic.lower()) if len(w) > 2}
     chunks = _parse_sop_chunks()
     scored = []
@@ -47,12 +86,20 @@ def search_manual(topic: str) -> dict:
             scored.append((score, chunk))
 
     scored.sort(key=lambda item: item[0], reverse=True)
-    top_chunks = [item[1] for item in scored[:3]] if scored else chunks[:2]
+    keyword_hits = [item[1] for item in scored[:3]] if scored else chunks[:2]
 
-    approved = [c for c in top_chunks if c["status"] == "APPROVED"]
-    drafts = [c for c in top_chunks if c["status"] == "DRAFT"]
+    seen = set()
+    merged = []
+    for c in vector_hits + keyword_hits:
+        if c["sop_id"] not in seen:
+            seen.add(c["sop_id"])
+            merged.append(c)
+
+    approved = [c for c in merged if c["status"] == "APPROVED"]
+    drafts = [c for c in merged if c["status"] == "DRAFT"]
     return {
         "status": "success",
+        "retrieval_mode": "firestore_vector + grounded_chunk",
         "query": topic,
         "approved_sops": approved,
         "draft_sops": drafts,

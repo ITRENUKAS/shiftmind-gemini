@@ -2,6 +2,8 @@ import os
 import re
 from datetime import datetime
 from pathlib import Path
+from google import genai
+from google.cloud.firestore_v1.vector import Vector
 from .metrics import logged
 
 DATA_DIR = Path(__file__).parent / "data"
@@ -14,6 +16,15 @@ try:
     _db = firestore.Client(project=PROJECT_ID)
 except Exception:
     _db = None
+
+
+def embed_text(text: str) -> list[float] | None:
+    try:
+        client = genai.Client(vertexai=True, project=PROJECT_ID, location="us-central1")
+        res = client.models.embed_content(model="text-embedding-004", contents=text)
+        return res.embeddings[0].values
+    except Exception:
+        return None
 
 
 def get_all_learned_sops() -> list[dict]:
@@ -44,7 +55,6 @@ def get_all_learned_sops() -> list[dict]:
 
 
 def approve_sop(sop_id: str) -> bool:
-    """Flips a voice-learned SOP from DRAFT to APPROVED so operators hear it as official guidance."""
     updated = False
     if _db:
         try:
@@ -65,10 +75,13 @@ def approve_sop(sop_id: str) -> bool:
 
 @logged
 def save_learned_sop(asset_id: str, fault: str, fix_steps: str) -> dict:
-    """Saves a technician's spoken fix as a new DRAFT SOP pending supervisor approval."""
+    """Saves a spoken fix as a DRAFT SOP in Firestore with a native Vector embedding."""
     existing = get_all_learned_sops()
     sop_id = f"SOP-V{len(existing) + 1:03d}"
     recorded = datetime.now().strftime("%Y-%m-%d %H:%M")
+    full_text = f"{asset_id} {fault}: {fix_steps}"
+    vec = embed_text(full_text)
+
     record = {
         "sop_id": sop_id,
         "asset_id": asset_id,
@@ -79,6 +92,9 @@ def save_learned_sop(asset_id: str, fault: str, fix_steps: str) -> dict:
         "source": "voice-learned",
         "recorded": recorded,
     }
+    if vec:
+        record["embedding"] = Vector(vec)
+
     if _db:
         try:
             _db.collection("sops").document(sop_id).set(record)
@@ -92,4 +108,4 @@ def save_learned_sop(asset_id: str, fault: str, fix_steps: str) -> dict:
     )
     with SOP_FILE.open("a", encoding="utf-8") as file:
         file.write(entry)
-    return {"status": "saved", "sop_id": sop_id, "approval_status": "DRAFT"}
+    return {"status": "saved", "sop_id": sop_id, "approval_status": "DRAFT", "vector_indexed": bool(vec)}

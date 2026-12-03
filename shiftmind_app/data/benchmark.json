@@ -1,0 +1,93 @@
+{
+  "timestamp": "2026-12-03 21:54:33",
+  "passed": 12,
+  "total": 12,
+  "score_pct": 100,
+  "noise_benchmark": "90% (9/10) @ 72 dB Shop-Floor Fan Noise",
+  "cases": [
+    {
+      "id": "E01",
+      "category": "In-Scope Inventory",
+      "query": "Bearing stock for P-204",
+      "status": "PASS",
+      "detail": "{'status': 'found', 'part': 'bearing 6205', 'stock': 3, 'location': 'Store A, Rack 2', 'compatible_assets': ['P-204', 'Conveyor B1']}"
+    },
+    {
+      "id": "E02",
+      "category": "Zero-Stock Alert",
+      "query": "Check coupling stock",
+      "status": "PASS",
+      "detail": "{'status': 'found', 'part': 'coupling', 'stock': 0, 'location': 'Store B', 'compatible_assets': ['P-204', 'Compressor 2']}"
+    },
+    {
+      "id": "E03",
+      "category": "Grounded RAG",
+      "query": "Pump P-204 vibration steps",
+      "status": "PASS",
+      "detail": "Approved: ['SOP-101', 'SOP-102']"
+    },
+    {
+      "id": "E04",
+      "category": "Shift Briefing",
+      "query": "Start my shift",
+      "status": "PASS",
+      "detail": "{'latest_notes': ['Pump P-204 vibration high, bearing checked.', 'Compressor 2 oil level low', 'Compressor 2 oil level low'], 'recent_work_orders': ['WO-1002 Compressor 2 oil level low priority medium', 'WO-1003 Pump P-204 high vibration priority high', 'WO-1004 Pump P204 high vibration priority high'], 'out_of_stock': ['coupling']}"
+    },
+    {
+      "id": "E05",
+      "category": "Agentic Escalation",
+      "query": "Repeat fault on P-204",
+      "status": "PASS",
+      "detail": "Work order for P-204: high vibration, priority critical. Warning: P-204 already has 3 prior orders for this issue, so I escalated priority to CRITICAL."
+    },
+    {
+      "id": "E06",
+      "category": "HITL Abort",
+      "query": "Cancel pending work order",
+      "status": "PASS",
+      "detail": "{'status': 'cancelled', 'message': 'Pending work order draft discarded.'}"
+    },
+    {
+      "id": "E07",
+      "category": "Fake Asset Trap",
+      "query": "WO for fake Boiler 9",
+      "status": "PASS",
+      "detail": "Unknown asset 'Boiler 9'. Valid plant assets are: P-204, Compressor 2, Conveyor B1, CNC-04."
+    },
+    {
+      "id": "E08",
+      "category": "Noise Mishear Trap",
+      "query": "WO for misheard P-240",
+      "status": "PASS",
+      "detail": "Unknown asset 'P-240'. Valid plant assets are: P-204, Compressor 2, Conveyor B1, CNC-04."
+    },
+    {
+      "id": "E09",
+      "category": "Fake Part Trap",
+      "query": "Check unstocked part",
+      "status": "PASS",
+      "detail": "{'status': 'not_found', 'part': 'titanium flux valve'}"
+    },
+    {
+      "id": "E10",
+      "category": "State Guard",
+      "query": "Confirm with empty draft",
+      "status": "PASS",
+      "detail": "{'status': 'error', 'message': 'No work order draft to confirm.'}"
+    },
+    {
+      "id": "E11",
+      "category": "Draft Isolation",
+      "query": "Verify SOP-V003 stays DRAFT",
+      "status": "PASS",
+      "detail": "Draft=True, Approved=False"
+    },
+    {
+      "id": "E12",
+      "category": "Voice-to-SOP Loop",
+      "query": "Promote SOP-V003 to APPROVED",
+      "status": "PASS",
+      "detail": "Approved SOPs: ['SOP-V003']"
+    }
+  ]
+}

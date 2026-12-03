@@ -1,0 +1,12 @@
+
+SOP-V001 (voice-learned, DRAFT): P-204 high vibration
+Fix: tightened the coupling
+Recorded: 2026-11-28 01:25
+
+SOP-V002 (voice-learned, DRAFT): Conveyor B1 jumping
+Fix: tightened the side guide frame
+Recorded: 2026-12-03 19:42
+
+SOP-V003 (voice-learned, APPROVED): CNC-04 spindle chatter
+Fix: tighten collet chuck to 45 Nm
+Recorded: 2026-12-03 21:54
